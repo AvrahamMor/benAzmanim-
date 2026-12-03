@@ -171,6 +171,7 @@ function App() {
   // Expandable Available Waiters Picker for Schedule Matrix Cells & Day Headers
   const [availPicker, setAvailPicker] = useState(null);
   const [availPickerSearch, setAvailPickerSearch] = useState('');
+  const [fullNoteModal, setFullNoteModal] = useState(null); // { employee, note }
 
   // Mobile & iPad Navigation Drawer & View State
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -1845,9 +1846,19 @@ function App() {
             </div>
           )}
           {hasUnrequestedWarn && slot.unrequestedWarning.generalNote && !isExporting && (
-            <div className="cell-emp-note-strip" title={slot.unrequestedWarning.generalNote}>
-              <span>📝 הערת עובד: "{slot.unrequestedWarning.generalNote}"</span>
-            </div>
+            <button
+              type="button"
+              className="cell-emp-note-strip"
+              onClick={() => setFullNoteModal({
+                employee: slot.employee,
+                note: slot.unrequestedWarning.generalNote
+              })}
+              title={`${slot.unrequestedWarning.generalNote} (לחץ לצפייה בהערה המלאה)`}
+            >
+              <span className="emp-note-strip-text">
+                📝 הערת עובד: "{slot.unrequestedWarning.generalNote}"
+              </span>
+            </button>
           )}
 
           {!slot.employee && availableList.length > 0 && !isExporting && (
@@ -3818,6 +3829,29 @@ function App() {
             </div>
           );
         })()}
+
+        {/* MODAL: FULL EMPLOYEE NOTE PREVIEW */}
+        {fullNoteModal && (
+          <div className="modal-backdrop" onClick={() => setFullNoteModal(null)}>
+            <div className="modal-content" onClick={e => e.stopPropagation()} dir="rtl" style={{ maxWidth: '480px' }}>
+              <div className="modal-header">
+                <h2 style={{ margin: 0 }}>📝 הערת העובד: {fullNoteModal.employee}</h2>
+                <button type="button" className="modal-close-btn" onClick={() => setFullNoteModal(null)}>✕</button>
+              </div>
+              <div className="modal-body">
+                <div className="full-note-modal-box">
+                  {fullNoteModal.note}
+                </div>
+              </div>
+              <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button type="button" className="btn-primary" onClick={() => setFullNoteModal(null)}>
+                  סגור
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="mobile-bottom-nav">
           <button 
             type="button"

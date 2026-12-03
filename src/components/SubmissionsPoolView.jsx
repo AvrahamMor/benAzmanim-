@@ -121,6 +121,7 @@ export default function SubmissionsPoolView({
   const [sortMode, setSortMode] = useState('grouped'); // 'grouped' | 'recent'
   const [onlyUnfulfilled, setOnlyUnfulfilled] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState({});
+  const [expandedNotes, setExpandedNotes] = useState({});
   const [editingSubmission, setEditingSubmission] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
   const [manualName, setManualName] = useState('');
@@ -400,11 +401,28 @@ ${missingStaff.length > 0 ? `⏳ חברים שעדיין לא הגישו משמ�
         </div>
 
         {/* Notes */}
-        {sub.notes && (
-          <div className="sub-general-note">
-            <strong>הערה:</strong> {sub.notes}
-          </div>
-        )}
+        {sub.notes && (() => {
+          const noteText = sub.notes.trim();
+          const isLongNote = noteText.length > 120 || noteText.split('\n').length > 2;
+          const isExpanded = Boolean(expandedNotes[sub.id]);
+
+          return (
+            <div className="sub-general-note">
+              <div className={`sub-general-note-text ${isLongNote && !isExpanded ? 'is-clamped' : ''}`}>
+                <strong>הערה:</strong> {noteText}
+              </div>
+              {isLongNote && (
+                <button
+                  type="button"
+                  className="btn-toggle-full-note"
+                  onClick={() => setExpandedNotes(prev => ({ ...prev, [sub.id]: !prev[sub.id] }))}
+                >
+                  {isExpanded ? 'צמצם הערה ▴' : 'הצג הערה מלאה ▾'}
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </div>
     );
   };
