@@ -55,6 +55,12 @@ function formatShortDate(d) {
   return `${day}.${month}`;
 }
 
+function getCurrentSundayStart() {
+  const now = new Date();
+  const sun = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay(), 0, 0, 0, 0);
+  return sun;
+}
+
 /**
  * Classifies a waiter's submission purely for display/sorting/filtering:
  * 'morning_only' | 'evening_only' | 'both' | 'none'.
@@ -244,6 +250,21 @@ ${missingStaff.length > 0 ? `⏳ חברים שעדיין לא הגישו משמ�
     }
   };
 
+  // Current week boundary & count of any stale submissions left from previous week
+  const currentSundayStart = useMemo(() => getCurrentSundayStart(), []);
+  const staleSubmissions = useMemo(() => {
+    return submissions.filter(s => s.submittedAt && new Date(s.submittedAt) < currentSundayStart);
+  }, [submissions, currentSundayStart]);
+
+  // Clear only stale submissions from previous week while keeping this week's fresh submissions
+  const handleClearStaleOnly = () => {
+    if (staleSubmissions.length === 0) return;
+    if (window.confirm(`למחוק רק את ${staleSubmissions.length} ההגשות הישנות משבוע קודם ולהשאיר את ${submissions.length - staleSubmissions.length} ההגשות החדשות של השבוע?`)) {
+      const staleIds = new Set(staleSubmissions.map(s => s.id));
+      onUpdateSubmissions(submissions.filter(s => !staleIds.has(s.id)));
+    }
+  };
+
   // Clear all submissions for fresh week
   const handleClearAll = () => {
     if (window.confirm('האם אתה בטוח שברצונך לאפס את כל הגשות המשמרות לקראת שבוע חדש? (מאגר שמות העובדים יישמר לחלוטין)')) {
@@ -332,8 +353,13 @@ ${missingStaff.length > 0 ? `⏳ חברים שעדיין לא הגישו משמ�
               {sub.submittedAt && (
                 <span className="sub-time-tag">
                   {new Date(sub.submittedAt).toLocaleDateString('he-IL', {
-                    weekday: 'short', hour: '2-digit', minute: '2-digit'
+                    weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
                   })}
+                </span>
+              )}
+              {sub.submittedAt && new Date(sub.submittedAt) < currentSundayStart && (
+                <span className="stale-sub-badge" title="הגשה זו נשלחה בשבוע קודם וטרם עודכנה השבוע">
+                  ⚠️ משבוע קודם
                 </span>
               )}
             </div>
@@ -573,16 +599,32 @@ ${missingStaff.length > 0 ? `⏳ חברים שעדיין לא הגישו משמ�
             <span>סה"כ עובדים במאגר: <strong>{staffList.length}</strong></span>
           </div>
 
-          {submissions.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="btn-clear-pool"
-              title="איפוס הגשות לקראת שבוע חדש"
-            >
-              <Trash2 size={14} />
-              <span>איפוס הגשות לשבוע חדש</span>
-            </button>
+          {(staleSubmissions.length > 0 || submissions.length > 0) && (
+            <div className="pool-clear-actions-group">
+              {staleSubmissions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearStaleOnly}
+                  className="btn-clear-stale-pool"
+                  title="מחק רק הגשות שנותרו משבוע קודם ושמור על החדשות"
+                >
+                  <Clock size={14} />
+                  <span>נקה ישנות ({staleSubmissions.length})</span>
+                </button>
+              )}
+
+              {submissions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAll}
+                  className="btn-clear-pool"
+                  title="איפוס הגשות לקראת שבוע חדש"
+                >
+                  <Trash2 size={14} />
+                  <span>איפוס הגשות לשבוע חדש</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

@@ -1809,8 +1809,56 @@ body.dark-mode .stat-missing {
   color: var(--text-secondary);
 }
 
-.btn-clear-pool {
+.pool-clear-actions-group {
   margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-clear-stale-pool {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid #f59e0b;
+  color: #b45309;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.btn-clear-stale-pool:hover {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+body.dark-mode .btn-clear-stale-pool {
+  color: #fcd34d;
+  border-color: #fbbf24;
+}
+
+.stale-sub-badge {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 10px;
+}
+
+body.dark-mode .stale-sub-badge {
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde68a;
+}
+
+.btn-clear-pool {
   background: transparent;
   border: 1px solid var(--card-border);
   color: var(--danger);
